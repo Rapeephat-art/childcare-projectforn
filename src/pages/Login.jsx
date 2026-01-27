@@ -8,29 +8,34 @@ export default function Login({ setUser }) {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-   async function handleSubmit(e) {
-  e.preventDefault();
-  try {
-    const res = await API.post("/auth/login", { username, password });
-    const { token, user } = res.data;
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setLoading(true);
 
-    setAuthToken(token);
-    localStorage.setItem("user", JSON.stringify(user));
-    setUser && setUser(user);
+    try {
+      const res = await API.post("/auth/login", { username, password });
+      const { token, user } = res.data;
 
-    // ✅ redirect ตาม role
-    if (user.role === "admin") {
-      navigate("/admin");
-    } else if (user.role === "teacher") {
-      navigate("/teacher/children");
-    } else {
-      navigate("/");
+      setAuthToken(token);
+      localStorage.setItem("user", JSON.stringify(user));
+      setUser && setUser(user);
+
+      // redirect ตาม role
+      if (user.role === "admin") {
+        navigate("/admin");
+      } else if (user.role === "teacher") {
+        navigate("/teacher/children");
+      } else {
+        navigate("/");
+      }
+
+    } catch (err) {
+      console.error("login error:", err?.response || err);
+      alert("เข้าสู่ระบบไม่สำเร็จ");
+    } finally {
+      setLoading(false);
     }
-
-  } catch (err) {
-    alert("เข้าสู่ระบบไม่สำเร็จ");
   }
-}
 
   return (
     <div
@@ -42,9 +47,7 @@ export default function Login({ setUser }) {
     >
       <div className="card shadow-lg" style={{ width: 380, borderRadius: 18 }}>
         <div className="card-body p-4">
-          <h4 className="text-center mb-4 text-primary">
-            เข้าสู่ระบบ
-          </h4>
+          <h4 className="text-center mb-4 text-primary">เข้าสู่ระบบ</h4>
 
           <form onSubmit={handleSubmit}>
             <div className="mb-3">
